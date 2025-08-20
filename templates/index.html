@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Pantry Inventory</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+  <h1 class="mb-4">Smart Pantry Inventory</h1>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="alert alert-info">{{ messages[0] }}</div>
+    {% endif %}
+  {% endwith %}
+
+  <form method="post" action="/add" class="row g-3 mb-4">
+    <div class="col-md-3"><input name="item_name" class="form-control" placeholder="Item name" required></div>
+    <div class="col-md-2"><input name="quantity" type="number" class="form-control" placeholder="Qty" required></div>
+    <div class="col-md-2"><input name="unit" class="form-control" placeholder="Unit (kg, g, etc.)"></div>
+    <div class="col-md-2"><input name="expiry_date" type="date" class="form-control"></div>
+    <div class="col-md-2"><input name="category" class="form-control" placeholder="Category"></div>
+    <div class="col-md-1"><button class="btn btn-primary w-100">Add</button></div>
+  </form>
+
+  <form method="post" action="/import_csv" enctype="multipart/form-data" class="mb-3">
+    <div class="input-group">
+      <input type="file" name="file" class="form-control" required>
+      <button class="btn btn-outline-secondary" type="submit">Import CSV</button>
+      <a href="/export_csv" class="btn btn-outline-success">Export CSV</a>
+      <a href="/low_stock" class="btn btn-outline-danger">Low Stock</a>
+      <a href="/expiring_soon" class="btn btn-outline-warning">Expiring Soon</a>
+    </div>
+  </form>
+
+  <table class="table table-bordered table-striped">
+    <thead class="table-dark">
+      <tr>
+        <th>ID</th>
+        <th>Item</th>
+        <th>Qty</th>
+        <th>Unit</th>
+        <th>Expiry</th>
+        <th>Category</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+        <tr>
+          <td>{{ item[0] }}</td>
+          <td>{{ item[1] }}</td>
+          <td>{{ item[2] }}</td>
+          <td>{{ item[3] }}</td>
+          <td>{{ item[4] }}</td>
+          <td>{{ item[5] }}</td>
+          <td>
+            <form method="post" action="/update/{{ item[0] }}" class="d-inline">
+              <input type="number" name="quantity" value="{{ item[2] }}" style="width: 70px;">
+              <input type="date" name="expiry_date" value="{{ item[4] }}">
+              <button class="btn btn-sm btn-outline-primary">Update</button>
+            </form>
+            <a href="/delete/{{ item[0] }}" class="btn btn-sm btn-outline-danger">Delete</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+</body>
+</html>
